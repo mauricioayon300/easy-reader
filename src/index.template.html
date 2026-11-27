@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Easy Reader</title>
+<style>
+  :root { --bg:#fdfaf3; --fg:#1d1d1d; --muted:#5f5f5f; --accent:#0b4f9c; --card:#ffffff; --line:#ddd6c6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161616; --fg:#e8e6e1; --muted:#a3a3a3; --accent:#8ab8f0; --card:#212121; --line:#3a3a3a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         font-size:20px; line-height:1.55; }
+  main { max-width:40rem; margin:0 auto; padding:20px 18px 60px; }
+  h1 { font-size:1.6em; margin:.2em 0 .1em; }
+  .sub { color:var(--muted); margin:0 0 1.4em; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin:0 0 22px; }
+  h2 { font-size:1.15em; margin:0 0 .5em; }
+  input[type=url], textarea { width:100%; font-size:18px; padding:12px; border:1px solid var(--line); border-radius:8px;
+         background:var(--bg); color:var(--fg); }
+  textarea { height:7em; font-family:ui-monospace,monospace; font-size:13px; word-break:break-all; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  button { font-size:18px; padding:12px 16px; border-radius:8px; border:0; background:var(--accent); color:#fff; flex:1 1 auto; }
+  button.alt { background:transparent; color:var(--accent); border:2px solid var(--accent); }
+  ol { padding-left:1.3em; margin:.4em 0 0; }
+  li { margin:0 0 .6em; }
+  code { background:var(--bg); padding:1px 5px; border-radius:4px; }
+  .msg { color:var(--muted); font-size:.85em; min-height:1.2em; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Easy Reader</h1>
+  <p class="sub">Open saved articles from archive.is and read them comfortably on your phone.</p>
+
+  <section>
+    <h2>1. Open an article</h2>
+    <p>Paste the link to the article, or an archive.is link you already have.</p>
+    <input id="url" type="url" inputmode="url" placeholder="https://www.example.com/article" autocomplete="off">
+    <div class="row">
+      <button id="open">Read saved copy</button>
+      <button id="save" class="alt">Save a new copy</button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <p class="sub" style="margin:0;font-size:.85em">"Read saved copy" opens the newest copy on archive.is. If there is none yet, use "Save a new copy."</p>
+  </section>
+
+  <section>
+    <h2>2. Make it readable</h2>
+    <p>Once the archive.is page is open, type <code>Easy Reader</code> in Chrome's address bar and tap the bookmark that appears. The article turns into a clean, phone-sized page with larger text. Use A+ and A- to change the size, and Original to go back.</p>
+  </section>
+
+  <section>
+    <h2>One-time setup on Android Chrome</h2>
+    <ol>
+      <li>Tap the copy button below to copy the bookmark code.</li>
+      <li>Tap the three-dot menu in Chrome, then tap the star to bookmark this page.</li>
+      <li>Tap <strong>Edit</strong> on the message that appears. If you miss it, open Bookmarks, find this page, and choose Edit.</li>
+      <li>Change the name to <code>Easy Reader</code>.</li>
+      <li>Delete everything in the URL field and paste the code. Tap the back arrow to save.</li>
+    </ol>
+    <textarea id="code" readonly>__BOOKMARKLET__</textarea>
+    <div class="row"><button id="copy">Copy bookmark code</button></div>
+    <p class="msg" id="copymsg"></p>
+  </section>
+</main>
+<script>
+  var box = document.getElementById('url');
+  var msg = document.getElementById('msg');
+  function getUrl() {
+    var u = box.value.trim();
+    if (!u) { msg.textContent = 'Paste a link first.'; return null; }
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    try { new URL(u); } catch (e) { msg.textContent = 'That does not look like a web link.'; return null; }
+    msg.textContent = '';
+    return u;
+  }
+  function isArchive(u) { return /^https?:\/\/(www\.)?archive\.(is|today|ph|li|vn|fo|md)\//i.test(u); }
+  document.getElementById('open').onclick = function () {
+    var u = getUrl(); if (!u) return;
+    location.href = isArchive(u) ? u : 'https://archive.is/newest/' + u;
+  };
+  document.getElementById('save').onclick = function () {
+    var u = getUrl(); if (!u) return;
+    if (isArchive(u)) { location.href = u; return; }
+    location.href = 'https://archive.is/?run=1&url=' + encodeURIComponent(u);
+  };
+  box.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('open').click(); });
+  document.getElementById('copy').onclick = function () {
+    var t = document.getElementById('code');
+    var note = document.getElementById('copymsg');
+    function done() { note.textContent = 'Copied. Now follow steps 2 through 5.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t.value).then(done, function () { t.select(); document.execCommand('copy'); done(); });
+    } else { t.select(); document.execCommand('copy'); done(); }
+  };
+</script>
+</body>
+</html>
