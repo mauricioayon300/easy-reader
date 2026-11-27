@@ -7,7 +7,7 @@ Site: https://mauricioayon300.github.io/easy-reader/
 ## What it does
 
 1. **Open an article.** Paste an article link and the site sends you to the newest archive.is copy, or starts a new save. An archive.is link you already have opens directly.
-2. **Make it readable.** A bookmark called "Easy Reader" turns an open archive.is page into a clean, single-column article with larger text, A+ and A- size buttons, and a dark mode. Your size and dark mode choices are remembered on your phone.
+2. **Make it readable.** A bookmark called "ezread" turns an open archive.is page into a clean, single-column article with larger text, A+ and A- size buttons, and a dark mode. Your size and dark mode choices are remembered on your phone.
 
 Setup steps for Android Chrome are on the site.
 
